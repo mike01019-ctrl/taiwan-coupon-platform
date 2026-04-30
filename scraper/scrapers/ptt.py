@@ -5,7 +5,7 @@ from typing import List
 from .base import BaseScraper, Post
 
 BASE_URL = "https://www.ptt.cc"
-BOARDS = ["CVS", "Lifeismoney", "supermarket"]
+BOARDS = ["CVS", "Lifeismoney"]
 
 _session = requests.Session()
 _session.cookies.set("over18", "1")
@@ -16,6 +16,7 @@ def _get(url: str, retries: int = 3) -> requests.Response:
         try:
             resp = _session.get(url, timeout=15)
             resp.raise_for_status()
+            resp.encoding = "utf-8"
             return resp
         except Exception as e:
             if attempt == retries - 1:
