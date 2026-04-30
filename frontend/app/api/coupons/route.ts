@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { supabase } from '@/lib/supabase'
+import { getSupabase } from '@/lib/supabase'
 
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl
   const category = searchParams.get('category') || 'all'
   const search = searchParams.get('search') || ''
 
-  let query = supabase
+  let query = getSupabase()
     .from('coupons')
     .select('*')
     .eq('is_active', true)
