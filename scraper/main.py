@@ -33,10 +33,10 @@ from db.supabase_client import upsert_coupon, deactivate_expired, is_duplicate
 
 # ── 設定 ────────────────────────────────────────────────
 SCRAPERS = [
-    PTTScraper(),
-    DcardScraper(),
-    PXMartScraper(),
-    SevenElevenScraper(),
+    PTTScraper(),           # Lifeismoney + CVS: community product deals
+    # DcardScraper(),       # DISABLED: bot protection (CAPTCHA)
+    SevenElevenScraper(),   # XML API: current event/deal data
+    PXMartScraper(),        # /campaign/latest: active campaigns
     CarrefourScraper(),
 ]
 
