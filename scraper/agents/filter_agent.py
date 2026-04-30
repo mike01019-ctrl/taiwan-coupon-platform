@@ -1,7 +1,9 @@
 import json
-import anthropic
+import os
+from groq import Groq
 
-_client = anthropic.Anthropic()
+_client = Groq(api_key=os.environ["GROQ_API_KEY"])
+_MODEL = "llama-3.3-70b-versatile"
 
 _SYSTEM = """\
 你是優惠券篩選專家。判斷輸入的文章標題和內文是否包含「具體的商品折扣或優惠活動」。
@@ -10,7 +12,7 @@ _SYSTEM = """\
 - ✅ 有效：有具體折扣金額、買N送M、特定商品特價、限時優惠
 - ❌ 無效：純心得文、問答、廣告、已過期、無具體金額
 
-回傳格式（只回傳 JSON，不要其他文字）：
+只回傳 JSON，不要其他文字：
 {
   "is_valid": true/false,
   "category": "food|shopping|transport|health|entertainment|telecom|other",
@@ -24,16 +26,17 @@ _SYSTEM = """\
 def filter_coupon(title: str, content: str) -> dict:
     """判斷是否為有效優惠券，回傳解析後的 JSON dict。"""
     try:
-        msg = _client.messages.create(
-            model="claude-sonnet-4-6",
+        resp = _client.chat.completions.create(
+            model=_MODEL,
+            messages=[
+                {"role": "system", "content": _SYSTEM},
+                {"role": "user", "content": f"標題：{title}\n\n內文：{content[:1500]}"},
+            ],
+            response_format={"type": "json_object"},
             max_tokens=300,
-            system=_SYSTEM,
-            messages=[{
-                "role": "user",
-                "content": f"標題：{title}\n\n內文：{content[:1500]}",
-            }],
+            temperature=0,
         )
-        return json.loads(msg.content[0].text)
+        return json.loads(resp.choices[0].message.content)
     except json.JSONDecodeError as e:
         print(f"  [FILTER] JSON parse error: {e}")
         return {"is_valid": False}

@@ -1,7 +1,9 @@
 import json
-import anthropic
+import os
+from groq import Groq
 
-_client = anthropic.Anthropic()
+_client = Groq(api_key=os.environ["GROQ_API_KEY"])
+_MODEL = "llama-3.3-70b-versatile"
 
 _SYSTEM = """\
 你是台灣在地優惠券翻譯專家，服務對象是在台灣工作的外籍移工。
@@ -13,7 +15,7 @@ _SYSTEM = """\
 4. 用語要口語化，符合移工的日常用語
 5. 不要翻譯品牌名稱（可樂、統一、光泉 → 保持中文或加括號注音）
 
-回傳格式（只回傳 JSON，不要其他文字）：
+只回傳 JSON，不要其他文字：
 {
   "title_id": "印尼語標題",
   "title_vi": "越南語標題",
@@ -28,16 +30,17 @@ _SYSTEM = """\
 def translate_coupon(title: str, content: str) -> dict | None:
     """翻譯優惠券成三語，回傳解析後的 JSON dict；失敗回傳 None。"""
     try:
-        msg = _client.messages.create(
-            model="claude-sonnet-4-6",
+        resp = _client.chat.completions.create(
+            model=_MODEL,
+            messages=[
+                {"role": "system", "content": _SYSTEM},
+                {"role": "user", "content": f"標題：{title}\n\n內文：{content[:1500]}"},
+            ],
+            response_format={"type": "json_object"},
             max_tokens=600,
-            system=_SYSTEM,
-            messages=[{
-                "role": "user",
-                "content": f"標題：{title}\n\n內文：{content[:1500]}",
-            }],
+            temperature=0,
         )
-        return json.loads(msg.content[0].text)
+        return json.loads(resp.choices[0].message.content)
     except json.JSONDecodeError as e:
         print(f"  [TRANSLATE] JSON parse error: {e}")
         return None

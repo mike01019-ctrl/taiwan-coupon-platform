@@ -16,7 +16,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # 確認必要環境變數
-required_env = ["SUPABASE_URL", "SUPABASE_SERVICE_KEY", "ANTHROPIC_API_KEY"]
+required_env = ["SUPABASE_URL", "SUPABASE_SERVICE_KEY", "GROQ_API_KEY"]
 missing = [k for k in required_env if not os.environ.get(k)]
 if missing:
     print(f"[ERROR] Missing env vars: {', '.join(missing)}")
